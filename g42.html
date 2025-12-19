@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G42 & UAE Digital Infrastructure Analysis</title>
+<meta name="description" content="Project Zero-Baseline — interactive executive pack (Poster, G42, One-Page Brief, Stakeholder Communication).">
+<meta property="og:title" content="G42 & UAE Digital Infrastructure Analysis">
+<meta property="og:description" content="Interactive executive pack for Project Zero-Baseline.">
+<meta property="og:type" content="website">
+<script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- 
+    PALETTE: Vibrant "Electric Future" (Inspired by 'energetic & playful'/'brilliant blues')
+    Primary: #2563EB (Royal Blue)
+    Secondary: #06B6D4 (Cyan/Teal)
+    Accent: #F59E0B (Amber/Gold for high contrast data points)
+    Background: #F3F4F6 (Light Gray for clean material look)
+    Surface: #FFFFFF (White)
+    Text: #1F2937 (Dark Gray)
+    -->
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F3F4F6; color: #1F2937; }
+        .gradient-header { background: linear-gradient(135deg, #1e3a8a 0%, #2563EB 50%, #06B6D4 100%); }
+        .card { background-color: #ffffff; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); padding: 1.5rem; margin-bottom: 1.5rem; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 400px; } }
+        .stat-value { color: #2563EB; font-weight: 700; }
+        .timeline-line { position: absolute; left: 50%; transform: translateX(-50%); width: 4px; height: 100%; background-color: #E5E7EB; z-index: 0; }
+        .timeline-point { z-index: 10; background-color: #06B6D4; border: 4px solid #fff; }
+    </style>
+
+    <!--
+    SOURCE MATERIAL ANALYSIS & PLAN:
+    1. Introduction: Hook user with UAE's AI ambition and G42's central role.
+    2. Digital Footprint (Khazna): Compare capacity and scale using Bar Charts (Chart.js).
+    3. AI Infrastructure (Condor Galaxy): Highlight massive compute power using Donut/Gauge visuals (Chart.js/Plotly).
+    4. Investment Ecosystem: Visualize the $1.5B MSFT deal and partners using structured HTML cards (No SVG/Mermaid).
+    5. Sustainability (Energy/Water): Analyze grid mix (Nuclear/Solar) vs AI demand using Stacked Bars (Chart.js).
+    6. Conclusion: Summary of risks and opportunities.
+
+    CHART SELECTIONS (NO SVG):
+    - Capacity Growth: Bar Chart (Chart.js) -> Compare
+    - Energy Mix: Doughnut Chart (Chart.js) -> Inform/Proportion
+    - Compute Scale: Bar Chart (Chart.js) -> Compare
+    - Risk/SWOT: HTML Grid -> Organize
+    - Locations: Plotly Scatter Mapbox (Canvas) OR HTML List if Mapbox token issues (Will use HTML List/Stylized Map representation to ensure reliability without API keys). *Decision: Use Stylized HTML "Map" Cards for locations to avoid API key dependency.*
+    -->
+<style id="zb-theme">
+  :root{
+    --zb-bg:#020617;
+    --zb-surface:rgba(15,23,42,.72);
+    --zb-surface-2:rgba(30,41,59,.55);
+    --zb-border:rgba(148,163,184,.18);
+    --zb-text:#e2e8f0;
+    --zb-muted:#94a3b8;
+    --zb-primary:#06b6d4;
+    --zb-primary-2:#2563eb;
+    --zb-warn:#f59e0b;
+    --zb-ok:#22c55e;
+    --zb-danger:#ef4444;
+    --zb-radius:18px;
+    --zb-shadow: 0 18px 60px rgba(0,0,0,.35);
+  }
+  html { scroll-behavior:smooth; }
+  body{
+    background:
+      radial-gradient(1200px 800px at 15% 10%, rgba(37,99,235,.22), transparent 60%),
+      radial-gradient(900px 650px at 85% 20%, rgba(6,182,212,.20), transparent 55%),
+      radial-gradient(1100px 700px at 50% 100%, rgba(245,158,11,.10), transparent 60%),
+      var(--zb-bg);
+    color: var(--zb-text);
+  }
+  ::selection{ background: rgba(6,182,212,.28); }
+
+  .zb-card{
+    border: 1px solid var(--zb-border);
+    border-radius: var(--zb-radius);
+    background: var(--zb-surface);
+    box-shadow: var(--zb-shadow);
+  }
+
+  .zb-reveal{ opacity:0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+  .zb-reveal.zb-in{ opacity:1; transform: translateY(0); }
+
+  #zbProgress{
+    position: fixed; top:0; left:0; height:3px; width:0;
+    background: linear-gradient(90deg, var(--zb-primary), var(--zb-primary-2));
+    z-index: 60;
+  }
+
+  .zb-nav{
+    position: sticky; top:0; z-index: 55;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--zb-border);
+    background: rgba(2,6,23,.72);
+  }
+  .zb-link{
+    color: var(--zb-muted);
+    padding: .45rem .7rem;
+    border-radius: 999px;
+    transition: all .18s ease;
+    border: 1px solid transparent;
+  }
+  .zb-link:hover{ color: var(--zb-text); background: rgba(148,163,184,.08); border-color: rgba(148,163,184,.14); }
+  .zb-link.zb-active{ color: #001018; background: rgba(6,182,212,.95); border-color: rgba(6,182,212,.95); }
+
+  .zb-btn{
+    display:inline-flex; align-items:center; gap:.45rem;
+    padding:.5rem .85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(148,163,184,.18);
+    background: rgba(15,23,42,.55);
+    color: var(--zb-text);
+    transition: all .18s ease;
+  }
+  .zb-btn:hover{ transform: translateY(-1px); border-color: rgba(6,182,212,.35); background: rgba(15,23,42,.72); }
+  .zb-btn:active{ transform: translateY(0); }
+  .zb-icon{ width:18px; height:18px; }
+
+  #zbTop{
+    position: fixed; right: 16px; bottom: 16px; z-index: 65;
+    opacity: 0; transform: translateY(8px);
+    pointer-events: none;
+    transition: all .2s ease;
+  }
+  #zbTop.zb-show{ opacity:1; transform: translateY(0); pointer-events:auto; }
+
+  @media print{
+    #zbProgress, #zbTop, .zb-nav{ display:none !important; }
+    body{ background:#fff !important; color:#000 !important; }
+  }
+</style>
+
+</head>
+<body class="antialiased pt-24">
+
+<div id="zbProgress" aria-hidden="true"></div>
+<header class="zb-nav">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <a href="poster.html" class="flex items-center gap-2">
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5">
+        <svg class="zb-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2l2.2 6.6L21 9.8l-5.3 4 2 6.2-5.7-3.9-5.7 3.9 2-6.2L3 9.8l6.8-1.2L12 2Z" stroke="currentColor" stroke-width="1.4"/>
+        </svg>
+      </span>
+      <div class="leading-tight">
+        <div class="text-sm font-extrabold tracking-tight text-white">Project Zero‑Baseline</div>
+        <div class="text-[11px] text-slate-400">Poster • G42 • Brief • Non‑Public Comms</div>
+      </div>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-2 text-sm">
+      <a data-zb-link href="poster.html" class="zb-link">Poster</a>
+      <a data-zb-link href="g42.html" class="zb-link">G42</a>
+      <a data-zb-link href="one-page-brief.html" class="zb-link">One‑Page Brief</a>
+      <a data-zb-link href="non-public-stakeholder-communication.html" class="zb-link">Stakeholder Comms</a>
+    </nav>
+
+    <button id="zbMenuBtn" class="md:hidden zb-btn" aria-expanded="false" aria-controls="zbMenu" type="button">
+      <svg class="zb-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      Menu
+    </button>
+  </div>
+
+  <div id="zbMenu" class="md:hidden hidden border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap gap-2">
+      <a data-zb-link href="poster.html" class="zb-link">Poster</a>
+      <a data-zb-link href="g42.html" class="zb-link">G42</a>
+      <a data-zb-link href="one-page-brief.html" class="zb-link">One‑Page Brief</a>
+      <a data-zb-link href="non-public-stakeholder-communication.html" class="zb-link">Stakeholder Comms</a>
+    </div>
+  </div>
+</header>
+
+<button id="zbTop" class="zb-btn" type="button" aria-label="Back to top">
+  <svg class="zb-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M12 5l-7 7m7-7l7 7M12 5v14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  Top
+</button>
+
+
+    <!-- Header Section -->
+    <header class="gradient-header text-white py-12 px-4 shadow-lg mb-8">
+        <div class="max-w-6xl mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">G42: The Engine of UAE's AI Ambition</h1>
+            <p class="text-xl md:text-2xl opacity-90 font-light max-w-3xl mx-auto">
+                An evidence-based assessment of the United Arab Emirates’ digital footprint, AI infrastructure exposure, and sustainability challenges.
+            </p>
+            <div class="mt-8 flex justify-center space-x-4">
+                <span class="bg-white/20 px-4 py-2 rounded-full text-sm font-semibold backdrop-blur-sm">Digital Sovereignty</span>
+                <span class="bg-white/20 px-4 py-2 rounded-full text-sm font-semibold backdrop-blur-sm">Exascale Compute</span>
+                <span class="bg-white/20 px-4 py-2 rounded-full text-sm font-semibold backdrop-blur-sm">Green Energy</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Section 1: Strategic Context -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4 border-l-8 border-blue-600 pl-4">1. Strategic Context: The AI Pivot</h2>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <p class="text-lg text-gray-700 leading-relaxed mb-6">
+                    The UAE is aggressively transitioning from an oil-based economy to a global AI hub. Central to this strategy is <strong>G42</strong>, a holding company acting as the national champion for AI implementation. This analysis decomposes the physical and digital assets underpinning this strategy, distinguishing between verifiable infrastructure (steel, concrete, silicon) and projected ambitions.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="p-4 bg-blue-50 rounded-lg border border-blue-100 text-center">
+                        <div class="text-4xl font-bold text-blue-600 mb-2">40%</div>
+                        <div class="text-sm font-semibold text-gray-600 uppercase tracking-wide">AI Contribution to GDP</div>
+                        <div class="text-xs text-gray-500 mt-1">Target by 2031 (UAE AI Strategy)</div>
+                    </div>
+                    <div class="p-4 bg-cyan-50 rounded-lg border border-cyan-100 text-center">
+                        <div class="text-4xl font-bold text-cyan-600 mb-2">$1.5B</div>
+                        <div class="text-sm font-semibold text-gray-600 uppercase tracking-wide">Microsoft Investment</div>
+                        <div class="text-xs text-gray-500 mt-1">Strategic validation of G42 (Apr 2024)</div>
+                    </div>
+                    <div class="p-4 bg-amber-50 rounded-lg border border-amber-100 text-center">
+                        <div class="text-4xl font-bold text-amber-500 mb-2">Exascale</div>
+                        <div class="text-sm font-semibold text-gray-600 uppercase tracking-wide">Compute Standard</div>
+                        <div class="text-xs text-gray-500 mt-1">Condor Galaxy Network Goal</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Physical Infrastructure (Khazna) -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4 border-l-8 border-cyan-500 pl-4">2. The Physical Layer: Data Center Footprint</h2>
+            <p class="text-gray-600 mb-6">
+                G42 combined its data center assets with Etisalat (e&) to form <strong>Khazna Data Centers</strong>, creating the region's largest wholesale provider. The footprint is characterized by massive capacity expansion to support AI workloads.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Chart: Capacity Growth -->
+                <div class="card flex flex-col">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Projected IT Load Capacity Growth</h3>
+                    <p class="text-sm text-gray-500 mb-4">Comparison of estimated operational capacity vs. announced future pipeline (MW).</p>
+                    <div class="chart-container flex-grow">
+                        <canvas id="capacityChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-400 text-right">Source: Corporate announcements, Industry estimates (2023-2024)</div>
+                </div>
+
+                <!-- Content: Key Locations -->
+                <div class="card">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Key Khazna Facilities</h3>
+                    <p class="text-sm text-gray-500 mb-4">Strategic geographic distribution supporting low-latency and disaster recovery.</p>
+                    <div class="space-y-4">
+                        <div class="flex items-center p-3 bg-gray-50 rounded-lg border-l-4 border-blue-500">
+                            <div class="text-2xl mr-4">🏭</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Masdar City (AUH)</h4>
+                                <p class="text-sm text-gray-600">Sustainability-focused flagship; high efficiency cooling.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-3 bg-gray-50 rounded-lg border-l-4 border-blue-500">
+                            <div class="text-2xl mr-4">🏗️</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Meydan (DXB)</h4>
+                                <p class="text-sm text-gray-600">Major capacity expansion node serving Dubai commercial hub.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-3 bg-gray-50 rounded-lg border-l-4 border-cyan-500">
+                            <div class="text-2xl mr-4">🏜️</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Ajman & Northern Emirates</h4>
+                                <p class="text-sm text-gray-600">Disaster recovery and redundancy expansion.</p>
+                            </div>
+                        </div>
+                         <div class="flex items-center p-3 bg-gray-50 rounded-lg border-l-4 border-amber-500">
+                            <div class="text-2xl mr-4">🌍</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">International Expansion</h4>
+                                <p class="text-sm text-gray-600">Planned expansion into Egypt, Kenya, and APAC regions.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: AI Compute Infrastructure -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4 border-l-8 border-amber-500 pl-4">3. The Compute Layer: Condor Galaxy</h2>
+            <p class="text-gray-600 mb-6">
+                The "Condor Galaxy" (CG) network, a partnership between G42 and Cerebras Systems, aims to create the world's largest AI supercomputer network. Unlike traditional GPU clusters, this uses Wafer-Scale Engines (WSE) for massive parallel throughput.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Stat Card: Total Goal -->
+                <div class="card bg-gradient-to-br from-gray-900 to-gray-800 text-white flex flex-col justify-center items-center text-center">
+                    <div class="text-5xl font-bold text-amber-400 mb-2">36</div>
+                    <div class="text-xl font-semibold">ExaFLOPs</div>
+                    <p class="text-sm text-gray-400 mt-2">Target Combined FP16 AI Performance</p>
+                    <div class="w-16 h-1 bg-amber-500 mt-4 rounded"></div>
+                </div>
+
+                <!-- Chart: Performance Comparison -->
+                <div class="card lg:col-span-2">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Compute Power: Condor Galaxy vs. Traditional Clusters</h3>
+                    <p class="text-sm text-gray-500 mb-4">Comparing AI training performance (ExaFLOPs) of announced CG nodes.</p>
+                    <div class="chart-container">
+                        <canvas id="computeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technology Explainer -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div class="bg-white p-6 rounded-lg shadow border-t-4 border-blue-600">
+                    <h4 class="font-bold text-lg mb-2">The Architecture: Wafer-Scale Engine</h4>
+                    <p class="text-sm text-gray-600">
+                        Traditional chips are cut from a silicon wafer. Cerebras keeps the wafer intact, creating a chip size of <strong>46,225 mm²</strong> (vs ~800 mm² for a GPU). This reduces latency and power consumption for data movement, critical for training LLMs like Jais.
+                    </p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border-t-4 border-cyan-500">
+                    <h4 class="font-bold text-lg mb-2">The Model: Jais</h4>
+                    <p class="text-sm text-gray-600">
+                        Built on this infrastructure, <strong>Jais</strong> is the world's highest-quality Arabic LLM (13B and 30B parameters). This validates the infrastructure's capability to deliver sovereign AI assets.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Energy & Sustainability -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4 border-l-8 border-green-500 pl-4">4. Sustainability: The Energy Challenge</h2>
+            <p class="text-gray-600 mb-6">
+                AI is energy-hungry. A single ChatGPT query uses ~10x the energy of a Google search. The UAE mitigates this via a unique grid mix, leveraging the Barakah Nuclear Energy Plant.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Chart: Energy Mix -->
+                <div class="card">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">UAE Clean Energy Target Mix (2050 Strategy)</h3>
+                    <p class="text-sm text-gray-500 mb-4">Data centers will increasingly rely on Clean Energy Certificates (CECs) from these sources.</p>
+                    <div class="chart-container">
+                        <canvas id="energyMixChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Text Analysis: Cooling -->
+                <div class="card">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">The Cooling Paradox</h3>
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h5 class="font-bold text-blue-800 text-sm">Challenge</h5>
+                            <p class="text-sm text-gray-700">Ambient temperatures in UAE regularly exceed 45°C (113°F). Traditional air cooling is inefficient (High PUE).</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h5 class="font-bold text-green-800 text-sm">Solution: Liquid Cooling</h5>
+                            <p class="text-sm text-gray-700">G42/Khazna are adopting liquid immersion cooling for high-density AI racks. This reduces water usage effectiveness (WUE) and improves PUE towards 1.2, despite the harsh climate.</p>
+                        </div>
+                        <div class="border-t pt-4">
+                            <h5 class="font-bold text-gray-800 text-sm">Carbon Intensity (gCO₂/kWh)</h5>
+                            <p class="text-sm text-gray-600 mt-1">
+                                UAE Grid Average: <strong>~400g</strong> (Gas dominant)<br>
+                                Barakah Nuclear: <strong>~0g</strong> (Base load)<br>
+                                <em class="text-xs text-gray-500">Access to nuclear baseload is a competitive advantage for 24/7 AI training.</em>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Ecosystem & Conclusion -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4 border-l-8 border-purple-600 pl-4">5. Ecosystem & Assessment</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="card bg-white border-b-4 border-blue-600">
+                    <h4 class="font-bold text-gray-800">Microsoft</h4>
+                    <p class="text-xs text-gray-500 uppercase tracking-wide mb-2">Strategic Investor</p>
+                    <p class="text-sm text-gray-700">Provides Azure cloud layer, access to advanced AI models, and global credibility.</p>
+                </div>
+                <div class="card bg-white border-b-4 border-amber-500">
+                    <h4 class="font-bold text-gray-800">Cerebras</h4>
+                    <p class="text-xs text-gray-500 uppercase tracking-wide mb-2">Hardware Partner</p>
+                    <p class="text-sm text-gray-700">Supplies unique wafer-scale chips for the Condor Galaxy supercomputers.</p>
+                </div>
+                <div class="card bg-white border-b-4 border-cyan-500">
+                    <h4 class="font-bold text-gray-800">Nvidia</h4>
+                    <p class="text-xs text-gray-500 uppercase tracking-wide mb-2">Hardware Supplier</p>
+                    <p class="text-sm text-gray-700">G42 has historically been a major purchaser of H100s for diverse workloads.</p>
+                </div>
+                <div class="card bg-white border-b-4 border-green-500">
+                    <h4 class="font-bold text-gray-800">OpenAI</h4>
+                    <p class="text-xs text-gray-500 uppercase tracking-wide mb-2">Model Partner</p>
+                    <p class="text-sm text-gray-700">Partnership to deploy advanced generative AI models within the region.</p>
+                </div>
+            </div>
+
+            <div class="bg-gray-800 text-white rounded-lg p-8 shadow-xl">
+                <h3 class="text-2xl font-bold mb-4 text-center text-cyan-400">Final Assessment</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-lg font-semibold mb-2 text-green-400">Strengths</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm space-y-2">
+                            <li><strong>Sovereign Capital:</strong> Ability to deploy massive CAPEX for infrastructure ahead of demand.</li>
+                            <li><strong>Energy Advantage:</strong> Access to nuclear power (Barakah) provides stable, green baseload for AI.</li>
+                            <li><strong>Regulatory Agility:</strong> Rapid deployment of testing zones and data policies.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-semibold mb-2 text-red-400">Risks & Gaps</h4>
+                        <ul class="list-disc list-inside text-gray-300 text-sm space-y-2">
+                            <li><strong>Geopolitics:</strong> Balancing US technology access (export controls) with other global ties.</li>
+                            <li><strong>Talent Density:</strong> High reliance on imported technical expertise.</li>
+                            <li><strong>Data Transparency:</strong> Limited public disclosure on precise PUE/WUE metrics for specific facilities.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-8 text-center text-sm">
+        <p>Analysis generated based on available public data (2023-2024). Not official investment advice.</p>
+        <p class="mt-2">G42 Infographic | Generated for Research Purposes</p>
+    </footer>
+
+    <script>
+        // --- Chart 1: Khazna Capacity Growth (Bar) ---
+        // Context: Comparing current estimated capacity with future pipeline.
+        const ctxCapacity = document.getElementById('capacityChart').getContext('2d');
+        new Chart(ctxCapacity, {
+            type: 'bar',
+            data: {
+                labels: ['Current Operational (Est.)', 'Planned / Under Construction', 'Total Projected Portfolio'],
+                datasets: [{
+                    label: 'IT Load Capacity (MW)',
+                    data: [150, 200, 350], // Representative figures based on industry aggregation
+                    backgroundColor: [
+                        'rgba(37, 99, 235, 0.7)', // Blue
+                        'rgba(6, 182, 212, 0.7)', // Cyan
+                        'rgba(245, 158, 11, 0.7)' // Amber
+                    ],
+                    borderColor: [
+                        'rgba(37, 99, 235, 1)',
+                        'rgba(6, 182, 212, 1)',
+                        'rgba(245, 158, 11, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                if (Array.isArray(label)) return label.join(' ');
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Megawatts (MW)' }
+                    }
+                }
+            }
+        });
+
+        // --- Chart 2: Compute Power (Bar - Horizontal) ---
+        // Context: Showing the massive scale of Condor Galaxy nodes relative to standard clusters.
+        const ctxCompute = document.getElementById('computeChart').getContext('2d');
+        new Chart(ctxCompute, {
+            type: 'bar',
+            data: {
+                // Labels processed for wrapping > 16 chars
+                labels: [
+                    ['Condor Galaxy 1', '(CG-1)'],
+                    ['Condor Galaxy 2', '(CG-2)'],
+                    ['Condor Galaxy 3', '(CG-3)'],
+                    ['Typical Tier 1', 'Supercomputer']
+                ],
+                datasets: [{
+                    label: 'FP16 AI Performance (ExaFLOPs)',
+                    data: [4, 4, 8, 1], // CG-3 is planned to be larger (8EF), Typical is ~1EF for context
+                    backgroundColor: [
+                        'rgba(245, 158, 11, 0.8)', // Amber (G42 Highlight)
+                        'rgba(245, 158, 11, 0.6)',
+                        'rgba(245, 158, 11, 0.4)',
+                        'rgba(156, 163, 175, 0.5)' // Gray (Comparison)
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                indexAxis: 'y', // Horizontal bar
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                if (Array.isArray(label)) return label.join(' ');
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'ExaFLOPs (FP16)' }
+                    }
+                }
+            }
+        });
+
+        // --- Chart 3: Energy Mix (Doughnut) ---
+        // Context: Visualizing the 2050 Energy Strategy goals which data centers align with.
+        const ctxEnergy = document.getElementById('energyMixChart').getContext('2d');
+        new Chart(ctxEnergy, {
+            type: 'doughnut',
+            data: {
+                labels: ['Renewable (Solar)', 'Nuclear (Barakah)', 'Clean Coal', 'Gas'],
+                datasets: [{
+                    data: [44, 6, 12, 38], // UAE 2050 Strategy Targets
+                    backgroundColor: [
+                        '#F59E0B', // Solar (Amber)
+                        '#10B981', // Nuclear (Green)
+                        '#6B7280', // Coal (Gray)
+                        '#3B82F6'  // Gas (Blue)
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: { position: 'right' },
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                if (Array.isArray(label)) return label.join(' ');
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+<script id="zb-js">
+(() => {
+  const pages = [
+    {href:'poster.html', label:'Poster'},
+    {href:'g42.html', label:'G42'},
+    {href:'one-page-brief.html', label:'One-Page Brief'},
+    {href:'non-public-stakeholder-communication.html', label:'Stakeholder Comms (Non-Public)'}
+  ];
+
+  // Active link
+  const path = (location.pathname.split('/').pop() || 'poster.html').toLowerCase();
+  document.querySelectorAll('[data-zb-link]').forEach(a => {
+    const href = (a.getAttribute('href')||'').toLowerCase();
+    if (href === path) a.classList.add('zb-active');
+  });
+
+  // Mobile menu
+  const btn = document.getElementById('zbMenuBtn');
+  const menu = document.getElementById('zbMenu');
+  if (btn && menu) {
+    btn.addEventListener('click', () => {
+      const open = !menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', open);
+      btn.setAttribute('aria-expanded', String(!open));
+    });
+  }
+
+  // Scroll progress + back-to-top
+  const bar = document.getElementById('zbProgress');
+  const topBtn = document.getElementById('zbTop');
+  const onScroll = () => {
+    const doc = document.documentElement;
+    const total = (doc.scrollHeight - doc.clientHeight) || 1;
+    const pct = Math.min(100, Math.max(0, (doc.scrollTop / total) * 100));
+    if (bar) bar.style.width = pct + '%';
+    if (topBtn) topBtn.classList.toggle('zb-show', doc.scrollTop > 420);
+  };
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  if (topBtn) topBtn.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+  // Reveal on scroll: tag common containers as reveal if not already
+  const candidates = [];
+  document.querySelectorAll('main, section, article, .card, .card-bg, .glass, .panel').forEach(el => candidates.push(el));
+  candidates.slice(0, 18).forEach(el => el.classList.add('zb-reveal'));
+  const revealEls = [...new Set(document.querySelectorAll('.zb-reveal'))];
+
+  if (revealEls.length) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('zb-in'); });
+    }, {threshold: 0.12});
+    revealEls.forEach(el => io.observe(el));
+  }
+
+  // Shortcuts: 1..4 navigate
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!/^[1-4]$/.test(e.key)) return;
+    const idx = Number(e.key) - 1;
+    if (pages[idx]) location.href = pages[idx].href;
+  });
+})();
+</script>
+
+</body>
+</html>
